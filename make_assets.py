@@ -162,15 +162,16 @@ FLOW = [
     ("Look + long blink", "Normal blinks ignored"),
     ("FastAPI", "Auth, 94 backend tests"),
     ("Room node", "MQTT, 18 ms median"),
-    ("Digital twin", "Shows confirmed state"),
+    ("AR digital twin", "Phone today, glasses-ready"),
 ]
 
 
 def flow(t):
-    label = "How AuraSpace works: " + " → ".join(f"{a} ({b.lower()})" for a, b in FLOW)
+    label = "How AuraSpace works, on a phone today and built for XR glasses: " + " → ".join(f"{a} ({b.lower()})" for a, b in FLOW)
     parts = [f'<rect width="1200" height="260" rx="24" fill="{t["tile"]}"/>',
              f'<g class="up" {d(.05)}>' + eyebrow(40, 52, "HOW AURASPACE WORKS", t["muted"])
-             + text(40, 92, "A look becomes a light switch.", 28, t["fg"], 700, extra='letter-spacing="-0.4"') + "</g>"]
+             + f'<text x="40" y="92" font-size="28" font-weight="700" letter-spacing="-0.4"><tspan fill="{t["fg"]}">A look becomes a light switch.</tspan>'
+             f'<tspan fill="{t["muted"]}"> On a phone today, built for XR glasses.</tspan></text>' + "</g>"]
     step = 1120 / 6
     for i, (a, b) in enumerate(FLOW):
         cx = 40 + step * i + 20

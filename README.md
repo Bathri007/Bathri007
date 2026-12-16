@@ -26,7 +26,7 @@ I study Computer Science and build systems where software meets the physical wor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-  <img src="assets/flow-light.svg" alt="How AuraSpace works: front camera, MediaPipe face tracking on the phone, look at a tile and long-blink to confirm, FastAPI backend, MQTT to the room node in 18 ms median, digital twin that shows only the state the device confirmed." width="100%">
+  <img src="assets/flow-light.svg" alt="How AuraSpace works, on a phone today and built for XR glasses: front camera, MediaPipe face tracking on the phone, look at a tile and long-blink to confirm, FastAPI backend, MQTT to the room node in 18 ms median, AR digital twin that shows the state the device confirmed, on the phone today and ready for glasses." width="100%">
 </picture>
 
 <br>
