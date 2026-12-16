@@ -16,12 +16,12 @@ I study Computer Science and build systems where software meets the physical wor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sec-path-dark.svg">
-  <img src="assets/sec-path-light.svg" alt="The path. Nine months of building." width="100%">
+  <img src="assets/sec-path-light.svg" alt="The path. Four months of building." width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/timeline-dark.svg">
-  <img src="assets/timeline-light.svg" alt="Project timeline: MLOps basics (April 2026), first AI apps (September 2026), CrowdSentinel (October 2026), AuraSpace (October to November 2026), TinyMLOps (November 2026), Incident Investigator (December 2026)." width="100%">
+  <img src="assets/timeline-light.svg" alt="Project timeline: first AI apps (September 2026), CrowdSentinel (October 2026), AuraSpace (October to November 2026), TinyMLOps (November 2026), Incident Investigator (December 2026)." width="100%">
 </picture>
 
 <picture>

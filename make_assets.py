@@ -130,7 +130,6 @@ def stats(t):
 
 # ---------------------------------------------------------------- timeline
 TIMELINE = [
-    ("APR 2026", ["MLOps basics"], "CI/CD, Docker, DVC"),
     ("SEP 2026", ["First AI apps"], "RAG, vision LLMs"),
     ("OCT 2026", ["CrowdSentinel"], "CV + sensor fusion"),
     ("OCT–NOV 2026", ["AuraSpace"], "Eye-controlled room"),
@@ -142,7 +141,8 @@ TIMELINE = [
 def timeline(t):
     label = "Project timeline: " + ", ".join(f"{' '.join(n)} ({dt.title()})" for dt, n, _ in TIMELINE)
     gap = 14
-    w = (1200 - 5 * gap) / 6
+    n = len(TIMELINE)
+    w = (1200 - (n - 1) * gap) / n
     parts = []
     for i, (dt, names, sub) in enumerate(TIMELINE):
         x = i * (w + gap)
@@ -311,7 +311,7 @@ def toolkit(t):
 
 
 JOBS = [("header", header), ("stats", stats), ("timeline", timeline), ("flow", flow), ("toolkit", toolkit),
-        ("sec-path", section("The path.", "Nine months of building.")),
+        ("sec-path", section("The path.", "Four months of building.")),
         ("sec-built", section("What I've built.", "Pick one to explore.")),
         ("sec-toolkit", section("Toolkit.", "What these projects run on."))]
 JOBS += [(f"card-{k}", card(k)) for k in PROJECTS]
