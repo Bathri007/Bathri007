@@ -1,7 +1,7 @@
 <a href="https://github.com/Bathri007/auraspace">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-  <img src="assets/header-light.svg" alt="Bathri Venkatesan. Builds XR, IoT and AI systems, then measures whether they work." width="100%">
+  <img src="assets/header-light.svg" alt="Bathri Venkatesan. Builds XR, IoT and AI systems. Then measures whether they work." width="100%">
 </picture>
 </a>
 
@@ -16,7 +16,7 @@ I study Computer Science and build systems where software meets the physical wor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sec-path-dark.svg">
-  <img src="assets/sec-path-light.svg" alt="01 The path" width="100%">
+  <img src="assets/sec-path-light.svg" alt="The path. Nine months of building." width="100%">
 </picture>
 
 <picture>
@@ -33,7 +33,7 @@ I study Computer Science and build systems where software meets the physical wor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sec-built-dark.svg">
-  <img src="assets/sec-built-light.svg" alt="02 What I've built" width="100%">
+  <img src="assets/sec-built-light.svg" alt="What I've built. Pick one to explore." width="100%">
 </picture>
 
 <a href="https://github.com/Bathri007/auraspace"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-auraspace-dark.svg"><img src="assets/card-auraspace-light.svg" alt="AuraSpace: lets a person with limited hand movement switch a lamp, set a fan or call for help with their eyes, using a phone camera. AR digital twins show only the state the hardware confirmed." width="49%"></picture></a> <a href="https://github.com/Bathri007/incident-investigator"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-incident-dark.svg"><img src="assets/card-incident-light.svg" alt="Incident Investigator: AI on-call agent that finds the root cause of a production alert, backs every claim with checked tool output, and fixes only after a human approves. Scored on 30 injected faults." width="49%"></picture></a>
@@ -45,7 +45,7 @@ Live demo: [Incident Investigator](https://incident-investigator-h59x.onrender.c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sec-toolkit-dark.svg">
-  <img src="assets/sec-toolkit-light.svg" alt="03 Toolkit" width="100%">
+  <img src="assets/sec-toolkit-light.svg" alt="Toolkit. What these projects run on." width="100%">
 </picture>
 
 <picture>

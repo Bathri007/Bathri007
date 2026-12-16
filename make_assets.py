@@ -1,10 +1,10 @@
 """Generate light/dark SVGs for the Bathri007 profile README.
 
-Look: monochrome cards on a sparse dot grid, a home-made 5x7 dot-matrix
-lettering (drawn as circles, no external font), serif body text, monospace
-labels, and a single red square as the only colour.
+Look: a clean store-like layout: soft grey and pastel rounded cards, bold
+system-font headlines, two-tone section headings, small eyebrows, a blue pill
+button and round chevron buttons. Plain vector illustrations, no logos.
 """
-import os, textwrap
+import os, textwrap, math
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 os.makedirs(OUT, exist_ok=True)
@@ -13,17 +13,25 @@ for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
 
 THEMES = {
-    "light": dict(card="#f2f2f2", fg="#000000", muted="#666666", grid="#c4c4c4", line="#d6d6d6",
-                  off="#dcdcdc", pill="#ffffff", pilltx="#000000", red="#d71921"),
-    "dark": dict(card="#000000", fg="#ffffff", muted="#8c8c8c", grid="#2e2e2e", line="#262626",
-                 off="#1f1f1f", pill="#ffffff", pilltx="#000000", red="#e5242c"),
+    "light": dict(fg="#1d1d1f", muted="#6e6e73", tile="#f5f5f7", accent="#8a1538", blue="#0071e3",
+                  orange="#b64400", chip="#ffffff", line="#d2d2d7", hero1="#d9ecff", hero2="#f5f5f7",
+                  btn="#ffffff", btnfg="#1d1d1f",
+                  aura="#e2eeff", auraink="#1f5fbf", inc="#ffe9e1", incink="#b8432a",
+                  tiny="#e3f4e8", tinyink="#1f7a45", crowd="#efe8ff", crowdink="#6a42c2"),
+    "dark": dict(fg="#f5f5f7", muted="#a1a1a6", tile="#1d1d1f", accent="#ff6f96", blue="#2997ff",
+                 orange="#ff9f45", chip="#2c2c2e", line="#424245", hero1="#0e2138", hero2="#1d1d1f",
+                 btn="#2c2c2e", btnfg="#f5f5f7",
+                 aura="#0f2340", auraink="#7fb4ff", inc="#33190f", incink="#ff9b7d",
+                 tiny="#0f2a1a", tinyink="#6fdc9b", crowd="#241a3a", crowdink="#b99bff"),
 }
-FONTS = (".serif{font-family:Georgia,'Times New Roman',Times,serif}"
-         ".mono{font-family:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',Menlo,monospace}")
-ANIM = (".up{opacity:0;animation:up .6s cubic-bezier(.2,.7,.2,1) forwards}"
-        "@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
-        ".on{opacity:0;animation:on .25s steps(2) forwards}@keyframes on{to{opacity:1}}")
-REDUCE = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.up,.on{opacity:1}}"
+SANS = ("-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',"
+        "'Segoe UI',Helvetica,Arial,sans-serif")
+CSS = (f"text{{font-family:{SANS}}}"
+       ".up{opacity:0;animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}"
+       "@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+       ".ring{animation:ring 1.3s cubic-bezier(.4,0,.2,1) 1s forwards}"
+       "@keyframes ring{to{stroke-dashoffset:0}}"
+       "@media (prefers-reduced-motion:reduce){*{animation:none!important}.up{opacity:1}.ring{stroke-dashoffset:0!important}}")
 
 
 def esc(s):
@@ -34,145 +42,73 @@ def d(s):
     return f'style="animation-delay:{s:.2f}s"'
 
 
-# ---------------------------------------------------------------- dot font
-G = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
-    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
-    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
-    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
-    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
-    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
-    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
-    "N": ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"],
-    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
-    "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
-    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
-    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
-    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
-    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
-    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
-    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
-    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
-    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
-    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-    "3": ["#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."],
-    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
-    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-    "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
-    "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
-    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-    "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
-    ".": [".", ".", ".", ".", ".", ".", "#"],
-    "'": ["#", "#", ".", ".", ".", ".", "."],
-    "-": ["...", "...", "...", "###", "...", "...", "..."],
-    " ": ["..", "..", "..", "..", "..", "..", ".."],
-}
-
-
-def dot_width(text, p):
-    return sum((len(G[c][0]) + 1) * p for c in text) - p
-
-
-def dots(text, x, y, p, fill, delay=None, step=.035, r=.4):
-    """Draw `text` in dot-matrix with pitch p; (x, y) is the top-left."""
-    out, cx = [], x
-    for i, ch in enumerate(text):
-        rows = G[ch]
-        cs = "".join(f'<circle cx="{cx + c * p + p / 2:.1f}" cy="{y + rr * p + p / 2:.1f}" r="{p * r:.2f}"/>'
-                     for rr, row in enumerate(rows) for c, v in enumerate(row) if v == "#")
-        if cs:
-            attr = f' class="on" {d(delay + i * step)}' if delay is not None else ""
-            out.append(f'<g fill="{fill}"{attr}>{cs}</g>')
-        cx += (len(rows[0]) + 1) * p
-    return "".join(out)
-
-
-# ---------------------------------------------------------------- shared
-def svg(w, h, label, t, body, grid=True, style=""):
-    defs = (f'<defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse">'
-            f'<circle cx="24" cy="24" r="1.3" fill="{t["grid"]}"/></pattern></defs>')
-    card = (f'<rect width="{w}" height="{h}" rx="20" fill="{t["card"]}"/>'
-            + (f'<rect width="{w}" height="{h}" rx="20" fill="url(#g)"/>' if grid else ""))
+def svg(w, h, label, body, defs=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
-            f'role="img" aria-label="{esc(label)}">\n<style>{FONTS}{ANIM}{style}{REDUCE}</style>\n'
-            f"{defs}{card}\n{body}\n</svg>\n")
+            f'role="img" aria-label="{esc(label)}">\n<style>{CSS}</style>\n{defs}\n{body}\n</svg>\n')
 
 
-def mono(x, y, s, t, size=13, fill=None, anchor="start", extra="", cls="mono", ls="1.6"):
-    return (f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" letter-spacing="{ls}" '
-            f'text-anchor="{anchor}" fill="{fill or t["muted"]}" {extra}>{esc(s)}</text>')
+def text(x, y, s, size, fill, weight=400, anchor="start", extra=""):
+    return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
+            f'text-anchor="{anchor}" {extra}>{esc(s)}</text>')
 
 
-def pill(x, y, s, t, extra=""):
-    w = len(s) * 8.2 + 52
-    return (f'<g {extra}><rect x="{x}" y="{y}" width="{w}" height="38" rx="8" fill="{t["pill"]}" '
-            f'stroke="{t["line"]}"/>{mono(x + 20, y + 24, s, t, 12, t["pilltx"])}'
-            f'<path d="M{x + w - 24} {y + 14} l5 5 l-5 5" fill="none" stroke="{t["pilltx"]}" stroke-width="1.6"/></g>')
+def eyebrow(x, y, s, fill, anchor="start"):
+    return text(x, y, s, 12.5, fill, 600, anchor, 'letter-spacing="0.6"')
+
+
+def chevron_btn(cx, cy, t, r=20):
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["btn"]}" stroke="{t["line"]}" stroke-opacity=".6"/>'
+            f'<path d="M{cx - 3} {cy - 7} l7 7 l-7 7" fill="none" stroke="{t["btnfg"]}" stroke-width="2.2" '
+            f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def eye(cx, cy, s, ink):
+    """Eye glyph with a gaze-dwell ring that fills once. s = scale."""
+    w, h = 44 * s, 24 * s
+    almond = f'M{cx - w:.1f} {cy} Q{cx} {cy - 2 * h:.1f} {cx + w:.1f} {cy} Q{cx} {cy + 2 * h:.1f} {cx - w:.1f} {cy} Z'
+    R = 70 * s
+    circ = 2 * math.pi * R
+    return (f'<path d="{almond}" fill="none" stroke="{ink}" stroke-width="{4 * s:.1f}" stroke-linejoin="round"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{15 * s:.1f}" fill="{ink}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{R:.1f}" fill="none" stroke="{ink}" stroke-opacity=".22" stroke-width="{5 * s:.1f}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{R:.1f}" fill="none" stroke="{ink}" stroke-width="{5 * s:.1f}" '
+            f'stroke-linecap="round" transform="rotate(-90 {cx} {cy})" class="ring" '
+            f'stroke-dasharray="{circ:.0f}" stroke-dashoffset="{circ:.0f}"/>')
 
 
 # ---------------------------------------------------------------- header
 def header(t):
-    label = "Bathri Venkatesan. Builds XR, IoT and AI systems, then measures whether they work."
-    p = 11
-    body = [mono(56, 60, "CS STUDENT  ·  INDIA", t, 13, cls="mono up"),
-            f'<rect x="1104" y="49" width="12" height="12" fill="{t["red"]}" class="up"/>',
-            mono(1092, 60, "XR / IOT / AI", t, 13, anchor="end", cls="mono up"),
-            dots("BATHRI", 56, 100, p, t["fg"], .2),
-            dots("VENKATESAN", 56, 196, p, t["fg"], .45),
-            f'<text class="serif up" {d(1.1)} x="56" y="330" font-size="26" fill="{t["fg"]}">'
-            f'Builds XR, IoT and AI systems, <tspan font-style="italic">then measures whether they work.</tspan></text>']
-
-    # eye glyph: ring of dots that light up like AuraSpace's gaze dwell
-    cx, cy, R = 1000, 186, 94
-    ring = []
-    n = 32
-    import math
-    for i in range(n):
-        a = -math.pi / 2 + i * 2 * math.pi / n
-        x, y = cx + R * math.cos(a), cy + R * math.sin(a)
-        ring.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{t["off"]}"/>')
-        ring.append(f'<circle class="on" {d(1.3 + i * .04)} cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{t["fg"]}"/>')
-    lid = []
-    w, h = 62, 30
-    for k in range(-6, 7):
-        x = k / 6 * w
-        yy = h * (1 - (x / w) ** 2)
-        lid.append(f'<circle cx="{cx + x:.1f}" cy="{cy - yy:.1f}" r="3"/>')
-        if abs(k) != 6:
-            lid.append(f'<circle cx="{cx + x:.1f}" cy="{cy + yy:.1f}" r="3"/>')
-    iris = "".join(f'<circle cx="{cx + 18 * math.cos(i * math.pi / 6):.1f}" cy="{cy + 18 * math.sin(i * math.pi / 6):.1f}" r="2.4"/>'
-                   for i in range(12))
-    body.append("".join(ring))
-    body.append(f'<g fill="{t["fg"]}" class="up" {d(.9)}>{"".join(lid)}{iris}</g>')
-    body.append(f'<rect class="on" {d(2.65)} x="{cx - 8}" y="{cy - 8}" width="16" height="16" fill="{t["red"]}"/>')
-    body.append(pill(906, 300, "VIEW AURASPACE", t, f'class="up" {d(1.5)}'))
-    return svg(1200, 370, label, t, "\n".join(body))
+    label = "Bathri Venkatesan. Builds XR, IoT and AI systems. Then measures whether they work."
+    defs = (f'<defs><linearGradient id="hero" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{t["hero1"]}"/><stop offset="1" stop-color="{t["hero2"]}"/></linearGradient>'
+            f'<linearGradient id="icon" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#3a6df0"/></linearGradient></defs>')
+    body = [f'<rect width="1200" height="400" rx="28" fill="url(#hero)"/>',
+            f'<g class="up" {d(.05)}>' + eyebrow(64, 78, "CS STUDENT  ·  XR, IOT AND AI  ·  INDIA", t["muted"]) + "</g>",
+            f'<g class="up" {d(.2)}>' + text(60, 168, "Bathri Venkatesan", 80, t["accent"], 700, extra='letter-spacing="-2"') + "</g>",
+            f'<g class="up" {d(.45)}>' + text(64, 230, "Builds XR, IoT and AI systems.", 34, t["fg"], 700, extra='letter-spacing="-0.5"')
+            + text(64, 274, "Then measures whether they work.", 34, t["muted"], 700, extra='letter-spacing="-0.5"') + "</g>",
+            f'<g class="up" {d(.7)}><rect x="64" y="314" width="188" height="46" rx="23" fill="{t["blue"]}"/>'
+            + text(158, 343, "View AuraSpace", 17, "#ffffff", 500, "middle") + "</g>",
+            f'<g class="up" {d(.85)}>' + text(276, 343, "Featured project ›", 17, t["blue"], 400) + "</g>",
+            f'<g class="up" {d(.5)}><rect x="910" y="96" width="210" height="210" rx="48" fill="url(#icon)"/>'
+            + eye(1015, 201, 1.15, "#ffffff") + "</g>"]
+    return svg(1200, 400, label, "\n".join(body), defs)
 
 
-# ---------------------------------------------------------------- section labels
-def section(num, title):
+# ---------------------------------------------------------------- section heading
+def section(lead, rest):
     def make(t):
-        w = dot_width(title, 4)
-        body = (mono(0, 30, num, t, 13) + dots(title, 44, 10, 4, t["fg"])
-                + f'<line x1="{44 + w + 24}" y1="24" x2="1200" y2="24" stroke="{t["line"]}" stroke-width="1.5"/>')
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 44" width="1200" height="44" '
-                f'role="img" aria-label="{esc(title.title())}"><style>{FONTS}</style>{body}</svg>\n')
+        body = (f'<text x="0" y="46" font-size="34" font-weight="700" letter-spacing="-0.6">'
+                f'<tspan fill="{t["accent"]}">{esc(lead)}</tspan><tspan fill="{t["muted"]}"> {esc(rest)}</tspan></text>')
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 64" width="1200" height="64" '
+                f'role="img" aria-label="{esc(lead + " " + rest)}"><style>text{{font-family:{SANS}}}</style>{body}</svg>\n')
     return make
 
 
 # ---------------------------------------------------------------- stats
 STATS = [
-    ("18 MS", "command to device, median", "AURASPACE"),
+    ("18 ms", "command to device, median", "AURASPACE"),
     ("136", "automated tests in one project", "AURASPACE"),
     ("30", "real production faults scored", "INCIDENT INVESTIGATOR"),
     ("18.8 KB", "INT8 model, 98.25% on MNIST", "TINYMLOPS ON ESP32"),
@@ -180,155 +116,208 @@ STATS = [
 
 
 def stats(t):
-    label = "; ".join(f"{n.lower()} {l} ({s.title()})" for n, l, s in STATS)
-    cw = 1200 / 4
+    label = "; ".join(f"{n} {l} ({s.title()})" for n, l, s in STATS)
+    gap, w = 20, (1200 - 3 * 20) / 4
     parts = []
     for i, (num, lab, src) in enumerate(STATS):
-        x = i * cw + 36
-        if i:
-            parts.append(f'<line x1="{i * cw}" y1="32" x2="{i * cw}" y2="178" stroke="{t["line"]}" stroke-width="1.5"/>')
-        parts.append(mono(x, 52, f"0{i + 1}", t, 12))
-        parts.append(dots(num, x, 72, 6, t["fg"], .15 + i * .25, .05))
-        parts.append(f'<g class="up" {d(.5 + i * .25)}>'
-                     f'<text class="serif" x="{x}" y="146" font-size="17" fill="{t["fg"]}">{esc(lab)}</text>'
-                     f'{mono(x, 172, src, t, 11)}</g>')
-    return svg(1200, 210, label, t, "\n".join(parts))
+        x = i * (w + gap)
+        parts.append(f'<g class="up" {d(.1 + i * .15)}><rect x="{x}" y="0" width="{w}" height="170" rx="22" fill="{t["tile"]}"/>'
+                     + eyebrow(x + 26, 40, src, t["muted"])
+                     + text(x + 24, 102, num, 50, t["fg"], 700, extra='letter-spacing="-1.5"')
+                     + text(x + 26, 140, lab, 16, t["muted"]) + "</g>")
+    return svg(1200, 170, label, "\n".join(parts))
 
 
 # ---------------------------------------------------------------- timeline
 TIMELINE = [
-    ("APR 2026", "MLOps basics", "CI/CD, Docker, DVC"),
-    ("SEP 2026", "First AI apps", "RAG, vision LLMs"),
-    ("OCT 2026", "CrowdSentinel", "CV + sensor fusion"),
-    ("OCT–NOV 2026", "AuraSpace", "eye-controlled room"),
-    ("NOV 2026", "TinyMLOps", "ML on an ESP32"),
-    ("DEC 2026", "Incident Investigator", "LLM agent, 30 faults"),
+    ("APR 2026", ["MLOps basics"], "CI/CD, Docker, DVC"),
+    ("SEP 2026", ["First AI apps"], "RAG, vision LLMs"),
+    ("OCT 2026", ["CrowdSentinel"], "CV + sensor fusion"),
+    ("OCT–NOV 2026", ["AuraSpace"], "Eye-controlled room"),
+    ("NOV 2026", ["TinyMLOps"], "ML on an ESP32"),
+    ("DEC 2026", ["Incident", "Investigator"], "LLM agent, 30 faults"),
 ]
 
 
 def timeline(t):
-    label = "Project timeline: " + ", ".join(f"{n} ({dt.title()})" for dt, n, _ in TIMELINE)
-    y = 122
-    parts = ["".join(f'<circle cx="{x}" cy="{y}" r="1.8" fill="{t["muted"]}"/>' for x in range(64, 1140, 12))]
-    for i, (dt, name, sub) in enumerate(TIMELINE):
-        x = 112 + i * 190
-        hi = name == "AuraSpace"
-        top = i % 2 == 0
-        ys = (58, 82, 102) if top else (170, 194, 214)
-        node = (f'<rect x="{x - 8}" y="{y - 8}" width="16" height="16" fill="{t["red"]}"/>' if hi else
-                f'<rect x="{x - 6}" y="{y - 6}" width="12" height="12" fill="{t["card"]}" stroke="{t["fg"]}" stroke-width="2"/>')
-        parts.append(f'<g class="up" {d(.2 + i * .2)}>{node}'
-                     f'{mono(x, ys[0], dt, t, 11, t["red"] if hi else None, "middle")}'
-                     f'<text class="serif" x="{x}" y="{ys[1]}" text-anchor="middle" font-size="19" fill="{t["fg"]}">{esc(name)}</text>'
-                     f'{mono(x, ys[2], sub, t, 11, anchor="middle")}</g>')
-    return svg(1200, 240, label, t, "\n".join(parts))
+    label = "Project timeline: " + ", ".join(f"{' '.join(n)} ({dt.title()})" for dt, n, _ in TIMELINE)
+    gap = 14
+    w = (1200 - 5 * gap) / 6
+    parts = []
+    for i, (dt, names, sub) in enumerate(TIMELINE):
+        x = i * (w + gap)
+        hi = names == ["AuraSpace"]
+        parts.append(f'<g class="up" {d(.1 + i * .12)}><rect x="{x:.1f}" y="0" width="{w:.1f}" height="176" rx="20" fill="{t["tile"]}"/>'
+                     + eyebrow(x + 20, 36, dt, t["orange"] if hi else t["muted"])
+                     + "".join(text(x + 20, 80 + j * 26, n, 21, t["fg"], 700, extra='letter-spacing="-0.3"') for j, n in enumerate(names))
+                     + text(x + 20, 152, sub, 14, t["muted"])
+                     + "</g>")
+    return svg(1200, 176, label, "\n".join(parts))
 
 
 # ---------------------------------------------------------------- flow
 FLOW = [
-    ("Front camera", "PHONE IN A HOLDER"),
-    ("MediaPipe", "ON-DEVICE, OFFLINE"),
-    ("Look + long blink", "NORMAL BLINKS IGNORED"),
-    ("FastAPI", "AUTH · 94 TESTS"),
-    ("Room node", "MQTT · 18 MS MEDIAN"),
-    ("Digital twin", "CONFIRMED STATE"),
+    ("Front camera", "Phone in a holder"),
+    ("MediaPipe", "On-device, offline"),
+    ("Look + long blink", "Normal blinks ignored"),
+    ("FastAPI", "Auth, 94 backend tests"),
+    ("Room node", "MQTT, 18 ms median"),
+    ("Digital twin", "Shows confirmed state"),
 ]
 
 
 def flow(t):
     label = "How AuraSpace works: " + " → ".join(f"{a} ({b.lower()})" for a, b in FLOW)
-    bw, gap, x0, by, bh = 166, 24, 36, 70, 112
-    parts = [mono(36, 46, "AURASPACE  ·  HOW A LOOK BECOMES A LIGHT SWITCH", t, 12)]
+    parts = [f'<rect width="1200" height="260" rx="24" fill="{t["tile"]}"/>',
+             f'<g class="up" {d(.05)}>' + eyebrow(40, 52, "HOW AURASPACE WORKS", t["muted"])
+             + text(40, 92, "A look becomes a light switch.", 28, t["fg"], 700, extra='letter-spacing="-0.4"') + "</g>"]
+    step = 1120 / 6
     for i, (a, b) in enumerate(FLOW):
-        x = x0 + i * (bw + gap)
+        cx = 40 + step * i + 20
         hi = i == 2
-        parts.append(f'<g class="up" {d(.15 + i * .2)}>'
-                     f'<rect x="{x}" y="{by}" width="{bw}" height="{bh}" rx="12" fill="{t["pill"] if t["card"] != "#000000" else "#0e0e0e"}" stroke="{t["line"]}"/>'
-                     + (f'<rect x="{x + bw - 26}" y="{by + 16}" width="10" height="10" fill="{t["red"]}"/>' if hi else "")
-                     + mono(x + 16, by + 26, f"0{i + 1}", t, 11)
-                     + f'<text class="serif" x="{x + 16}" y="{by + 64}" font-size="18" fill="{t["fg"]}">{esc(a)}</text>'
-                     + mono(x + 16, by + 92, b, t, 10, ls="1") + "</g>")
-        if i < len(FLOW) - 1:
-            ax = x + bw
-            parts.append(f'<g class="up" {d(.25 + i * .2)} fill="{t["muted"]}">'
-                         + "".join(f'<circle cx="{ax + 6 + k * 6}" cy="{by + bh / 2}" r="1.6"/>' for k in range(3)) + "</g>")
-    return svg(1200, 222, label, t, "\n".join(parts))
+        parts.append(f'<g class="up" {d(.2 + i * .15)}>'
+                     f'<circle cx="{cx:.1f}" cy="152" r="20" fill="{t["blue"] if hi else t["chip"]}" stroke="{t["line"]}" stroke-opacity="{0 if hi else .8}"/>'
+                     + text(f"{cx:.1f}", 158, str(i + 1), 16, "#ffffff" if hi else t["fg"], 600, "middle")
+                     + text(f"{cx - 20:.1f}", 206, a, 17, t["fg"], 600)
+                     + text(f"{cx - 20:.1f}", 230, b, 14, t["muted"]) + "</g>")
+        if i < 5:
+            parts.append(f'<g class="up" {d(.3 + i * .15)}><line x1="{cx + 30:.1f}" y1="152" x2="{cx + step - 30:.1f}" y2="152" '
+                         f'stroke="{t["line"]}" stroke-width="2"/>'
+                         f'<path d="M{cx + step - 36:.1f} 146 l6 6 l-6 6" fill="none" stroke="{t["line"]}" stroke-width="2" '
+                         f'stroke-linecap="round" stroke-linejoin="round"/></g>')
+    return svg(1200, 260, label, "\n".join(parts))
 
 
-# ---------------------------------------------------------------- project cards
+# ---------------------------------------------------------------- project art
+def art_aura(t, x, y):
+    ink = t["auraink"]
+    tiles = ""
+    for i, lab in enumerate(["Lamp", "Fan", "Help"]):
+        tx = x + 190 + i * 96
+        on = i == 0
+        tiles += (f'<rect x="{tx}" y="{y + 22}" width="82" height="82" rx="18" fill="{ink if on else t["chip"]}"/>'
+                  + text(tx + 41, y + 69, lab, 15, t["chip"] if on else t["fg"], 600, "middle"))
+    return eye(x + 70, y + 63, .82, ink) + tiles
+
+
+def art_incident(t, x, y):
+    ink = t["incink"]
+    rows = [("ALERT", "a production alert fires", ink), ("CHECK", "logs, metrics, traces", t["muted"]),
+            ("CAUSE", "root cause, with evidence", t["fg"])]
+    out = (f'<rect x="{x}" y="{y}" width="460" height="128" rx="16" fill="{t["chip"]}"/>'
+           + "".join(f'<circle cx="{x + 22 + k * 14}" cy="{y + 20}" r="4.5" fill="{t["line"]}"/>' for k in range(3)))
+    for j, (k, v, c) in enumerate(rows):
+        yy = y + 56 + j * 26
+        out += text(x + 22, yy, k, 12, c, 700, extra='letter-spacing="0.6"') + text(x + 92, yy, v, 15, t["fg"])
+    return out
+
+
+def art_tiny(t, x, y):
+    ink = t["tinyink"]
+    cx, cy = x + 64, y + 64
+    pins = "".join(f'<rect x="{cx - 39 + k * 18}" y="{cy - 62}" width="6" height="14" rx="2" fill="{ink}"/>'
+                   f'<rect x="{cx - 39 + k * 18}" y="{cy + 48}" width="6" height="14" rx="2" fill="{ink}"/>'
+                   f'<rect x="{cx - 62}" y="{cy - 39 + k * 18}" width="14" height="6" rx="2" fill="{ink}"/>'
+                   f'<rect x="{cx + 48}" y="{cy - 39 + k * 18}" width="14" height="6" rx="2" fill="{ink}"/>' for k in range(5))
+    chip = (pins + f'<rect x="{cx - 48}" y="{cy - 48}" width="96" height="96" rx="14" fill="{ink}"/>'
+            + text(cx, cy + 6, "INT8", 18, t["chip"], 700, "middle"))
+    bars = ""
+    for j, (lab, val, frac) in enumerate([("Teacher CNN", "504k params", 1.0), ("INT8 student", "14k params", .14)]):
+        yy = y + 34 + j * 58
+        bars += (text(x + 170, yy, lab, 14, t["fg"], 600) + text(x + 460, yy, val, 14, t["muted"], 400, "end")
+                 + f'<rect x="{x + 170}" y="{yy + 12}" width="290" height="10" rx="5" fill="{t["chip"]}"/>'
+                 f'<rect x="{x + 170}" y="{yy + 12}" width="{290 * frac:.0f}" height="10" rx="5" fill="{ink}"/>')
+    return chip + bars
+
+
+def art_crowd(t, x, y):
+    ink = t["crowdink"]
+    out = ""
+    for r in range(5):
+        for c in range(17):
+            dens = min(1, math.exp(-((c - 4.5) ** 2 / 10 + (r - 2) ** 2 / 4))
+                       + .8 * math.exp(-((c - 12.5) ** 2 / 6 + (r - 2.5) ** 2 / 3)))
+            out += (f'<circle cx="{x + 10 + c * 27}" cy="{y + 12 + r * 22}" r="{3 + 4 * dens:.1f}" '
+                    f'fill="{ink}" fill-opacity="{.15 + .8 * dens:.2f}"/>')
+    bx, by = x + 10 + 12.5 * 27, y + 12 + 2 * 22
+    out += (f'<circle cx="{bx}" cy="{by}" r="46" fill="none" stroke="{t["fg"]}" stroke-width="2" stroke-dasharray="5 6"/>'
+            + text(bx, y + 138, "blind spot: send the drone", 13, t["fg"], 600, "middle"))
+    return out
+
+
 PROJECTS = {
-    "auraspace": ("AURASPACE", "OCT–NOV 2026", True,
-                  "Lets a person with limited hand movement switch a lamp, set a fan or call for help with their "
-                  "eyes, using a phone camera. AR digital twins show only the state the hardware confirmed.",
-                  "UNITY · C# · MEDIAPIPE · FASTAPI · MQTT · ESP32"),
-    "incident": ("INCIDENT INVESTIGATOR", "DEC 2026", False,
-                 "AI on-call agent that finds the root cause of a production alert, backs every claim with "
+    "auraspace": ("AuraSpace", "FEATURED  ·  OCT–NOV 2026", True, "aura", art_aura,
+                  "Lets a person with limited hand movement switch a lamp, set a fan or call for help with "
+                  "their eyes, using a phone camera. AR digital twins show only the state the hardware confirmed.",
+                  "Unity · C# · MediaPipe · FastAPI · MQTT · ESP32"),
+    "incident": ("Incident Investigator", "DEC 2026", False, "inc", art_incident,
+                 "An AI on-call agent that finds the root cause of a production alert, backs every claim with "
                  "checked tool output, and fixes only after a human approves. Scored on 30 injected faults.",
-                 "PYTHON · LANGGRAPH · FASTAPI · NEXT.JS · K8S"),
-    "tinymlops": ("TINYMLOPS ON ESP32", "NOV 2026", False,
+                 "Python · LangGraph · FastAPI · Next.js · Kubernetes"),
+    "tinymlops": ("TinyMLOps on ESP32", "NOV 2026", False, "tiny", art_tiny,
                   "Distils a 504k-parameter CNN into a 14k-parameter INT8 model, gates it on size and accuracy "
                   "in CI, checks it bit for bit on a simulated ESP32 and updates it over WiFi.",
-                  "TFLITE MICRO · C++ · PLATFORMIO · DVC · MLFLOW"),
-    "crowdsentinel": ("CROWDSENTINEL", "OCT 2026", False,
-                      "Crowd-safety digital twin that fuses camera, drone, cell-tower and WiFi counts, tracks its "
+                  "TFLite Micro · C++ · PlatformIO · DVC · MLflow"),
+    "crowdsentinel": ("CrowdSentinel", "OCT 2026", False, "crowd", art_crowd,
+                      "A crowd-safety digital twin that fuses camera, drone, cell-tower and WiFi counts, tracks its "
                       "own blind spots and sends the drone there. 73% lower density error than CCTV alone, in simulation.",
-                      "PYTHON · PYTORCH · OPENCV · FASTAPI"),
+                      "Python · PyTorch · OpenCV · FastAPI"),
 }
 
 
-def card(key, idx):
-    title, date, featured, desc, stack = PROJECTS[key]
+def card(key):
+    title, brow, featured, col, art, desc, stack = PROJECTS[key]
 
     def make(t):
-        W, H = 590, 330
-        body = [mono(32, 46, f"0{idx}  /  {date}", t, 12)]
-        if featured:
-            body.append(f'<rect x="{W - 44}" y="35" width="12" height="12" fill="{t["red"]}"/>')
-            body.append(mono(W - 56, 46, "FEATURED", t, 12, anchor="end"))
-        body.append(dots(title, 32, 74, 4, t["fg"], .15, .03))
+        W, H = 590, 520
+        body = [f'<rect width="{W}" height="{H}" rx="28" fill="{t[col]}"/>',
+                eyebrow(40, 56, brow, t["orange"] if featured else t["muted"]),
+                text(38, 104, title, 36, t["fg"], 700, extra='letter-spacing="-0.8"')]
         lines = textwrap.wrap(desc, 60)
-        body.append(f'<text class="serif up" {d(.4)} x="32" y="150" font-size="17.5" fill="{t["fg"]}">'
-                    + "".join(f'<tspan x="32" dy="{0 if j == 0 else 27}">{esc(l)}</tspan>' for j, l in enumerate(lines))
+        body.append(f'<text x="40" y="146" font-size="17" fill="{t["fg"]}" fill-opacity=".86">'
+                    + "".join(f'<tspan x="40" dy="{0 if j == 0 else 26}">{esc(l)}</tspan>' for j, l in enumerate(lines))
                     + "</text>")
-        body.append(f'<line x1="32" y1="258" x2="{W - 32}" y2="258" stroke="{t["line"]}" stroke-width="1.5"/>')
-        body.append(mono(32, 296, stack, t, 10.5))
-        body.append(f'<path d="M{W - 44} 284 l7 7 l-7 7" fill="none" stroke="{t["fg"]}" stroke-width="2"/>')
-        return svg(W, H, f"{title.title()}: {desc} Stack: {stack.title()}.", t, "\n".join(body))
+        body.append(text(40, 270, stack, 14, t["muted"], 500))
+        body.append(f'<g class="up" {d(.3)}>{art(t, 40, 316)}</g>')
+        body.append(chevron_btn(W - 48, H - 44, t))
+        return svg(W, H, f"{title}: {desc} Built with {stack.replace(' · ', ', ')}.", "\n".join(body))
     return make
 
 
 # ---------------------------------------------------------------- toolkit
 TOOLKIT = [
-    ("BUILD", ["Python", "C#", "C++", "TypeScript", "FastAPI", "Next.js", "PostgreSQL", "Redis", "MQTT"]),
-    ("AI / ML", ["PyTorch", "TFLite Micro", "scikit-learn", "LangGraph", "Gemini & Claude APIs", "RAG"]),
-    ("XR / DEVICES", ["Unity", "AR Foundation", "MediaPipe", "ESP32", "PlatformIO"]),
-    ("SHIP", ["Docker", "Kubernetes", "GitHub Actions", "DVC", "MLflow", "Prometheus", "Grafana Loki & Tempo"]),
+    ("Build", ["Python", "C#", "C++", "TypeScript", "FastAPI", "Next.js", "PostgreSQL", "Redis", "MQTT"]),
+    ("AI & ML", ["PyTorch", "TFLite Micro", "scikit-learn", "LangGraph", "Gemini & Claude APIs", "RAG"]),
+    ("XR & devices", ["Unity", "AR Foundation", "MediaPipe", "ESP32", "PlatformIO"]),
+    ("Ship", ["Docker", "Kubernetes", "GitHub Actions", "DVC", "MLflow", "Prometheus", "Grafana Loki & Tempo"]),
 ]
 
 
 def toolkit(t):
-    label = "Toolkit. " + " ".join(f"{k.title()}: {', '.join(v)}." for k, v in TOOLKIT)
-    parts, y = [], 34
+    label = "Toolkit. " + " ".join(f"{k}: {', '.join(v)}." for k, v in TOOLKIT)
+    parts, y = [], 36
     for i, (k, items) in enumerate(TOOLKIT):
-        parts.append(f'<g class="up" {d(.1 + i * .15)}>' + mono(36, y + 24, k, t, 12))
-        x = 210
+        parts.append(f'<g class="up" {d(.1 + i * .12)}>' + text(40, y + 25, k, 17, t["fg"], 700))
+        x = 200
         for it in items:
-            w = len(it) * 7.8 + 28
-            parts.append(f'<rect x="{x}" y="{y}" width="{w:.0f}" height="36" rx="18" fill="none" stroke="{t["fg"]}" stroke-opacity=".35"/>'
-                         + mono(x + w / 2, y + 23, it, t, 12.5, t["fg"], "middle", ls="0.4"))
+            w = len(it) * 8.1 + 30
+            parts.append(f'<rect x="{x}" y="{y}" width="{w:.0f}" height="38" rx="19" fill="{t["chip"]}"/>'
+                         + text(f"{x + w / 2:.1f}", y + 25, it, 15, t["fg"], 400, "middle"))
             x += w + 10
         parts.append("</g>")
         y += 54
-    return svg(1200, y + 18, label, t, "\n".join(parts))
+    H = y + 22
+    return svg(1200, H, label, f'<rect width="1200" height="{H}" rx="24" fill="{t["tile"]}"/>\n' + "\n".join(parts))
 
 
 JOBS = [("header", header), ("stats", stats), ("timeline", timeline), ("flow", flow), ("toolkit", toolkit),
-        ("sec-path", section("01", "THE PATH")), ("sec-built", section("02", "WHAT I'VE BUILT")),
-        ("sec-toolkit", section("03", "TOOLKIT"))]
-JOBS += [(f"card-{k}", card(k, i + 1)) for i, k in enumerate(PROJECTS)]
+        ("sec-path", section("The path.", "Nine months of building.")),
+        ("sec-built", section("What I've built.", "Pick one to explore.")),
+        ("sec-toolkit", section("Toolkit.", "What these projects run on."))]
+JOBS += [(f"card-{k}", card(k)) for k in PROJECTS]
 
 for name, fn in JOBS:
     for theme, t in THEMES.items():
         with open(os.path.join(OUT, f"{name}-{theme}.svg"), "w", encoding="utf-8") as f:
             f.write(fn(t))
-print(len(os.listdir(OUT)), "files:", sorted(os.listdir(OUT)))
+print(len(os.listdir(OUT)), "files")
